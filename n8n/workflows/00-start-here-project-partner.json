@@ -110,7 +110,7 @@
         "options": {
           "maxTokensToSample": 2200,
           "temperature": 0.2,
-          "streaming": false
+          "streaming": true
         }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
