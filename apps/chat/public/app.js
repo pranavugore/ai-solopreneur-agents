@@ -81,6 +81,7 @@
     historySearchInput: document.querySelector("#history-search-input"),
     historyStatus: document.querySelector("#history-status"),
     input: document.querySelector("#message-input"),
+    micButton: document.querySelector("#mic-button"),
     mobileAgentInitials: document.querySelector("#mobile-agent-initials"),
     pasteButton: document.querySelector("#paste-button"),
     pasteCancel: document.querySelector("#paste-cancel"),
@@ -1264,6 +1265,97 @@
       void uploadFile(file);
     }
   });
+
+  // --- Voice input (Web Speech API) — progressive enhancement ---
+  // The microphone only appears when the browser supports speech recognition
+  // (e.g. Chrome). Dictation happens locally in the browser and is inserted as
+  // text into the message box; nothing is sent until the user presses Send.
+  const SpeechRecognitionCtor =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let recognizing = false;
+  let micBaseValue = "";
+
+  function setMicRecording(isRecording) {
+    if (!elements.micButton) {
+      return;
+    }
+    elements.micButton.classList.toggle("mic-button--recording", isRecording);
+    elements.micButton.setAttribute("aria-pressed", String(isRecording));
+    const label = isRecording ? "Stop dictation" : "Dictate a message";
+    elements.micButton.setAttribute("aria-label", label);
+    elements.micButton.title = label;
+  }
+
+  function applyTranscript(sessionText) {
+    const base = micBaseValue.replace(/\s+$/, "");
+    const separator = base.length > 0 && sessionText.length > 0 ? " " : "";
+    let combined = base + separator + sessionText;
+    if (combined.length > 8_000) {
+      combined = combined.slice(0, 8_000);
+    }
+    elements.input.value = combined;
+    updateCharacterCount();
+    resizeInput();
+  }
+
+  function startDictation() {
+    if (!recognition) {
+      recognition = new SpeechRecognitionCtor();
+      recognition.lang =
+        document.documentElement.lang || navigator.language || "en-US";
+      recognition.interimResults = true;
+      recognition.continuous = true;
+      recognition.addEventListener("start", () => {
+        recognizing = true;
+        micBaseValue = elements.input.value;
+        setMicRecording(true);
+      });
+      recognition.addEventListener("result", (event) => {
+        let sessionText = "";
+        for (let index = 0; index < event.results.length; index += 1) {
+          sessionText += event.results[index][0].transcript;
+        }
+        applyTranscript(sessionText.trim());
+      });
+      recognition.addEventListener("error", (event) => {
+        recognizing = false;
+        setMicRecording(false);
+        const messages = {
+          "not-allowed":
+            "Microphone access was blocked. Allow it in your browser to dictate.",
+          "service-not-allowed":
+            "Microphone access was blocked. Allow it in your browser to dictate.",
+          "no-speech": "No speech was detected. Try the microphone again.",
+          "audio-capture":
+            "No microphone was found. Connect one and try again.",
+        };
+        elements.requestStatus.textContent =
+          messages[event.error] || "Dictation stopped. Try again.";
+      });
+      recognition.addEventListener("end", () => {
+        recognizing = false;
+        setMicRecording(false);
+        elements.input.focus();
+      });
+    }
+    try {
+      recognition.start();
+    } catch {
+      // start() throws if it is already running; ignore.
+    }
+  }
+
+  if (SpeechRecognitionCtor && elements.micButton) {
+    elements.micButton.hidden = false;
+    elements.micButton.addEventListener("click", () => {
+      if (recognizing) {
+        recognition.stop();
+      } else {
+        startDictation();
+      }
+    });
+  }
 
   elements.pasteButton.addEventListener("click", () => {
     setAttachmentMenuOpen(false);

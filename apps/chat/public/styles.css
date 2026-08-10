@@ -1172,6 +1172,62 @@ textarea:focus-visible,
   height: 1.35rem;
 }
 
+.mic-button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #423d49;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.mic-button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.mic-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand-primary) 10%, #f4f1f7);
+  color: var(--brand-primary);
+  transform: translateY(-1px);
+}
+
+.mic-button--recording {
+  background: color-mix(in srgb, #dc2626 16%, #fff5f5);
+  color: #dc2626;
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+
+.mic-button--recording:hover:not(:disabled) {
+  background: color-mix(in srgb, #dc2626 22%, #fff5f5);
+  color: #dc2626;
+  transform: none;
+}
+
+@keyframes mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #dc2626 40%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, #dc2626 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-button--recording {
+    animation: none;
+  }
+}
+
 .attachment-button:hover:not(:disabled),
 .attachment-button[aria-expanded="true"] {
   background: color-mix(in srgb, var(--brand-primary) 10%, #f4f1f7);
