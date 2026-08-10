@@ -102,6 +102,12 @@ textarea:focus-visible,
     var(--panel);
 }
 
+/* Keep the sidebar sections at their natural height so the panel scrolls as a
+   whole instead of shrinking sections until their contents overlap. */
+.agent-panel > * {
+  flex-shrink: 0;
+}
+
 .history-close {
   display: none;
 }
