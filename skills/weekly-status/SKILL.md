@@ -1,6 +1,6 @@
 # Weekly Status
 
-Build a brief status update from current local task data.
+Build a brief status update from the user's current task data in ClickUp.
 
 - Call `list_tasks`; do not reconstruct tasks from conversation memory.
 - Lead with completed or meaningful progress.
