@@ -662,14 +662,22 @@ for (const file of toolFiles) {
 
 const listWorkflow = workflows.get("20-tool-list-tasks.json");
 if (listWorkflow) {
-  const taskNodes = listWorkflow.nodes.filter(
+  const clickupRead = listWorkflow.nodes.find(
     (node) =>
-      node.type === "n8n-nodes-base.dataTable" &&
-      node.parameters?.dataTableId?.value === "tasks",
+      node.type === "n8n-nodes-base.httpRequest" &&
+      String(node.parameters?.url ?? "").includes("api.clickup.com/api/v2/list/"),
   );
   check(
-    taskNodes.length === 1 && taskNodes[0].parameters?.operation === "get",
-    "list_tasks must have exactly one read-only task-table operation",
+    Boolean(clickupRead) && clickupRead.parameters?.method === "GET",
+    "list_tasks must read tasks from the ClickUp list via GET",
+  );
+  check(
+    !listWorkflow.nodes.some(
+      (node) =>
+        node.type === "n8n-nodes-base.dataTable" &&
+        node.parameters?.dataTableId?.value === "tasks",
+    ),
+    "list_tasks must no longer read the local tasks table",
   );
   const validation =
     nodeByName(listWorkflow, "Validate List Input")?.parameters?.jsCode ?? "";
@@ -719,25 +727,34 @@ if (updateWorkflow) {
     updateWorkflow.meta?.agentConnection === "confirmation-executor-only",
     "update_task_status worker must be reachable only through confirmation",
   );
-  const taskOperations = updateWorkflow.nodes
-    .filter(
+  const clickupGet = updateWorkflow.nodes.find(
+    (node) =>
+      node.type === "n8n-nodes-base.httpRequest" &&
+      node.parameters?.method === "GET" &&
+      String(node.parameters?.url ?? "").includes("api.clickup.com/api/v2/task/"),
+  );
+  const clickupPut = updateWorkflow.nodes.find(
+    (node) =>
+      node.type === "n8n-nodes-base.httpRequest" &&
+      node.parameters?.method === "PUT" &&
+      String(node.parameters?.url ?? "").includes("api.clickup.com/api/v2/task/"),
+  );
+  check(
+    Boolean(clickupGet) && Boolean(clickupPut),
+    "update_task_status must read a ClickUp task and update it via PUT",
+  );
+  check(
+    !updateWorkflow.nodes.some(
       (node) =>
         node.type === "n8n-nodes-base.dataTable" &&
         node.parameters?.dataTableId?.value === "tasks",
-    )
-    .map((node) => node.parameters.operation);
-  check(
-    JSON.stringify(taskOperations) === JSON.stringify(["get", "update"]),
-    "update_task_status must only read a task and update it",
+    ),
+    "update_task_status must no longer use the local tasks table",
   );
-  const updateFields = Object.keys(
-    nodeByName(updateWorkflow, "Update Task Status")?.parameters?.columns?.value ??
-      {},
-  ).sort();
   check(
-    JSON.stringify(updateFields) ===
-      JSON.stringify(["lastRequestId", "status"]),
-    "update_task_status may change only status and its idempotency marker",
+    String(clickupPut?.parameters?.jsonBody ?? "").includes("status:") &&
+      !String(clickupPut?.parameters?.jsonBody ?? "").includes("name:"),
+    "update_task_status may change only the task status",
   );
   const validation =
     nodeByName(updateWorkflow, "Validate Update Input")?.parameters?.jsCode ?? "";

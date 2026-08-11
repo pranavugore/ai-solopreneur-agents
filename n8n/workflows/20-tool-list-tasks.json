@@ -97,39 +97,53 @@
     },
     {
       "parameters": {
-        "resource": "row",
-        "operation": "get",
-        "dataTableId": {
-          "__rl": true,
-          "value": "tasks",
-          "mode": "name"
+        "method": "GET",
+        "url": "https://api.clickup.com/api/v2/list/901616409164/task",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "clickUpApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "include_closed",
+              "value": "true"
+            },
+            {
+              "name": "subtasks",
+              "value": "true"
+            }
+          ]
         },
-        "matchType": "allConditions",
-        "filters": {
-          "conditions": []
-        },
-        "returnAll": false,
-        "limit": 100,
-        "orderBy": true,
-        "orderByColumn": "createdAt",
-        "orderByDirection": "ASC"
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         220,
         0
       ],
       "id": "41000000-0000-4000-8000-000000000006",
-      "name": "Read Tasks",
+      "name": "Get ClickUp Tasks",
       "alwaysOutputData": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "clickUpApi": {
+          "id": "P8pYlAbYuopJZ983",
+          "name": "ClickUp account"
+        }
+      }
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const input = $('Validate List Input').first().json;\nconst rows = $input.all().map((item) => item.json);\nconst dataError = rows.find((row) => typeof row.error === 'string' && row.error !== '');\n\nif (dataError) {\n  return [{\n    json: {\n      ...input,\n      response: {\n        ok: false,\n        error: {\n          code: 'TASK_DATA_UNAVAILABLE',\n          message: 'Local task data is not ready. Run 10 - SETUP - Local Task Data, then try again.'\n        }\n      }\n    }\n  }];\n}\n\nconst statusOrder = { in_progress: 0, blocked: 1, todo: 2, backlog: 3, done: 4 };\nconst priorityOrder = { high: 0, medium: 1, low: 2 };\nconst tasks = rows\n  .filter((row) => Number.isInteger(row.id))\n  .filter((row) => input.status === 'all' || row.status === input.status)\n  .filter((row) => input.priority === 'all' || row.priority === input.priority)\n  .map((row) => ({\n    id: row.id,\n    title: String(row.title ?? ''),\n    description: String(row.description ?? ''),\n    status: String(row.status ?? ''),\n    priority: String(row.priority ?? ''),\n    dueDate: row.dueDate ?? null,\n    createdAt: row.createdAt,\n    updatedAt: row.updatedAt\n  }))\n  .sort((a, b) =>\n    (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99) ||\n    (priorityOrder[a.priority] ?? 99) - (priorityOrder[b.priority] ?? 99) ||\n    a.id - b.id\n  );\n\nreturn [{\n  json: {\n    ...input,\n    response: {\n      ok: true,\n      filters: { status: input.status, priority: input.priority },\n      count: tasks.length,\n      tasks\n    }\n  }\n}];"
+        "jsCode": "const input = $('Validate List Input').first().json;\nconst row = $input.first().json;\nif (!row || (row.err && !Array.isArray(row.tasks))) {\n  const detail = row && row.err ? String(row.err) : 'Could not read tasks from ClickUp. Check the ClickUp credential and list.';\n  return [{ json: { ...input, response: { ok: false, error: { code: 'TASK_DATA_UNAVAILABLE', message: detail } } } }];\n}\nconst raw = Array.isArray(row.tasks) ? row.tasks : [];\nconst statusMap = { 'to do': 'todo', 'in progress': 'in_progress', 'complete': 'done', 'done': 'done' };\nconst priorityMap = { urgent: 'high', high: 'high', normal: 'medium', low: 'low' };\nconst mapStatus = (s) => statusMap[String(s || '').toLowerCase()] || String(s || '').toLowerCase().split(' ').join('_');\nconst mapPriority = (p) => priorityMap[String(p || '').toLowerCase()] || 'medium';\nconst statusOrder = { in_progress: 0, blocked: 1, todo: 2, backlog: 3, done: 4 };\nconst priorityOrder = { high: 0, medium: 1, low: 2 };\nconst tasks = raw\n  .map((t) => ({\n    id: String(t.id),\n    title: String(t.name ?? ''),\n    description: String(t.description ?? ''),\n    status: mapStatus(t.status && t.status.status),\n    priority: t.priority && t.priority.priority ? mapPriority(t.priority.priority) : 'medium',\n    dueDate: t.due_date ? new Date(Number(t.due_date)).toISOString() : null,\n    createdAt: t.date_created ? new Date(Number(t.date_created)).toISOString() : null,\n    updatedAt: t.date_updated ? new Date(Number(t.date_updated)).toISOString() : null\n  }))\n  .filter((t) => input.status === 'all' || t.status === input.status)\n  .filter((t) => input.priority === 'all' || t.priority === input.priority)\n  .sort((a, b) =>\n    (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99) ||\n    (priorityOrder[a.priority] ?? 99) - (priorityOrder[b.priority] ?? 99)\n  );\n\nreturn [{ json: { ...input, response: { ok: true, filters: { status: input.status, priority: input.priority }, count: tasks.length, tasks } } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -272,7 +286,17 @@
       "name": "Return Tool Result"
     }
   ],
-  "pinData": {},
+  "pinData": {
+    "Tool Input": [
+      {
+        "json": {
+          "sessionId": "11111111-1111-4111-8111-111111111111",
+          "status": "all",
+          "priority": "all"
+        }
+      }
+    ]
+  },
   "connections": {
     "Tool Input": {
       "main": [
@@ -300,7 +324,7 @@
       "main": [
         [
           {
-            "node": "Read Tasks",
+            "node": "Get ClickUp Tasks",
             "type": "main",
             "index": 0
           }
@@ -314,7 +338,7 @@
         ]
       ]
     },
-    "Read Tasks": {
+    "Get ClickUp Tasks": {
       "main": [
         [
           {
