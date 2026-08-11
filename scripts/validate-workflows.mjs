@@ -598,6 +598,7 @@ const allowedToolNodeTypes = new Set([
   "n8n-nodes-base.code",
   "n8n-nodes-base.if",
   "n8n-nodes-base.dataTable",
+  "n8n-nodes-base.httpRequest",
 ]);
 
 for (const file of toolFiles) {
@@ -692,8 +693,8 @@ if (createWorkflow) {
     )
     .map((node) => node.parameters.operation);
   check(
-    JSON.stringify(taskOperations) === JSON.stringify(["get", "insert"]),
-    "create_task must only look up an idempotency key and insert one task",
+    JSON.stringify(taskOperations) === JSON.stringify(["get"]),
+    "create_task must look up its idempotency key locally, then create the task in ClickUp",
   );
   const validation =
     nodeByName(createWorkflow, "Validate Create Input")?.parameters?.jsCode ?? "";

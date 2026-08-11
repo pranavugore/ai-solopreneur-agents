@@ -196,110 +196,42 @@
     },
     {
       "parameters": {
-        "resource": "row",
-        "operation": "insert",
-        "dataTableId": {
-          "__rl": true,
-          "value": "tasks",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "requestId": "={{ $json.requestId }}",
-            "lastRequestId": "={{ $json.requestId }}",
-            "title": "={{ $json.title }}",
-            "description": "={{ $json.description }}",
-            "status": "={{ $json.status }}",
-            "priority": "={{ $json.priority }}",
-            "dueDate": "={{ $json.dueDateIso }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "requestId",
-              "displayName": "requestId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "lastRequestId",
-              "displayName": "lastRequestId",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "title",
-              "displayName": "title",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "description",
-              "displayName": "description",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "status",
-              "displayName": "status",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "priority",
-              "displayName": "priority",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "string"
-            },
-            {
-              "id": "dueDate",
-              "displayName": "dueDate",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "canBeUsedToMatch": true,
-              "type": "date"
+        "method": "POST",
+        "url": "https://api.clickup.com/api/v2/list/901616409164/task",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "clickUpApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.title, description: $json.description || '', status: ({ backlog: 'to do', todo: 'to do', in_progress: 'in progress', blocked: 'in progress', done: 'complete' })[$json.status] || 'to do', priority: ({ low: 4, medium: 3, high: 2 })[$json.priority] || 3, ...($json.dueDateIso ? { due_date: new Date($json.dueDateIso).getTime(), due_date_time: false } : {}) }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
             }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
+          }
+        }
       },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         940,
         -100
       ],
       "id": "42000000-0000-4000-8000-000000000010",
-      "name": "Insert Task",
-      "onError": "continueRegularOutput"
+      "name": "Create ClickUp Task",
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "clickUpApi": {
+          "id": "P8pYlAbYuopJZ983",
+          "name": "ClickUp account"
+        }
+      }
     },
     {
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const input = $('Decide Create Action').first().json;\nconst row = $input.first().json;\nif (typeof row.error === 'string' && row.error !== '') {\n  return [{\n    json: {\n      ...input,\n      response: {\n        ok: false,\n        error: { code: 'CREATE_FAILED', message: 'The task could not be created. Check the local task table and try again.' }\n      }\n    }\n  }];\n}\nreturn [{\n  json: {\n    ...input,\n    response: {\n      ok: true,\n      created: true,\n      idempotent: false,\n      task: {\n        id: row.id,\n        title: row.title,\n        description: row.description,\n        status: row.status,\n        priority: row.priority,\n        dueDate: row.dueDate ?? null,\n        createdAt: row.createdAt,\n        updatedAt: row.updatedAt\n      }\n    }\n  }\n}];"
+        "jsCode": "const input = $('Decide Create Action').first().json;\nconst row = $input.first().json;\nif (!row || row.id === undefined || row.id === null) {\n  const detail = row && (row.err || row.error) ? String(row.err || row.error) : 'The task could not be created in ClickUp. Check the ClickUp credential and list ID.';\n  return [{ json: { ...input, response: { ok: false, error: { code: 'CREATE_FAILED', message: detail } } } }];\n}\nreturn [{\n  json: {\n    ...input,\n    response: {\n      ok: true,\n      created: true,\n      idempotent: false,\n      task: {\n        id: String(row.id),\n        title: String(row.name ?? input.title),\n        description: String(row.description ?? ''),\n        status: row.status && row.status.status ? String(row.status.status) : '',\n        priority: row.priority && row.priority.priority ? String(row.priority.priority) : String(input.priority),\n        dueDate: row.due_date ? new Date(Number(row.due_date)).toISOString() : null,\n        url: row.url ?? null,\n        createdAt: row.date_created ? new Date(Number(row.date_created)).toISOString() : null,\n        updatedAt: row.date_updated ? new Date(Number(row.date_updated)).toISOString() : null\n      }\n    }\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -510,7 +442,7 @@
       "main": [
         [
           {
-            "node": "Insert Task",
+            "node": "Create ClickUp Task",
             "type": "main",
             "index": 0
           }
@@ -524,7 +456,7 @@
         ]
       ]
     },
-    "Insert Task": {
+    "Create ClickUp Task": {
       "main": [
         [
           {
