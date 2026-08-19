@@ -10,7 +10,7 @@ Paid research uses reviewed built-in n8n HTTP Request nodes. It does not install
 
 DataForSEO authenticates API requests with the API login and API password shown in its dashboard. These are not pasted into this repository or the chat.
 
-1. Open local n8n at [http://localhost:5680](http://localhost:5680).
+1. Open local n8n at [http://localhost:5678](http://localhost:5678).
 2. Open **Credentials**, select **Create credential**, and choose **HTTP Basic Auth**.
 3. Name it exactly `DataForSEO API`.
 4. Put the DataForSEO API login in **User** and the API password in **Password**.

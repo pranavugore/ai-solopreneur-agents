@@ -10,10 +10,7 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -680,
-        -300
-      ],
+      "position": [-680, -300],
       "id": "95100000-0000-4000-8000-000000000001",
       "name": "Completion tool explanation"
     },
@@ -39,10 +36,7 @@
       },
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.2,
-      "position": [
-        -540,
-        20
-      ],
+      "position": [-540, 20],
       "id": "95100000-0000-4000-8000-000000000002",
       "name": "Tool Input"
     },
@@ -54,10 +48,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        -300,
-        20
-      ],
+      "position": [-300, 20],
       "id": "95100000-0000-4000-8000-000000000003",
       "name": "Validate Completion Input"
     },
@@ -88,10 +79,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        -60,
-        20
-      ],
+      "position": [-60, 20],
       "id": "95100000-0000-4000-8000-000000000005",
       "name": "Input Is Valid?"
     },
@@ -111,10 +99,7 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        200,
-        -60
-      ],
+      "position": [200, -60],
       "id": "95100000-0000-4000-8000-000000000006",
       "name": "Read Saved Research Job",
       "onError": "continueRegularOutput"
@@ -127,10 +112,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        460,
-        -60
-      ],
+      "position": [460, -60],
       "id": "95100000-0000-4000-8000-000000000007",
       "name": "Evaluate Research Status"
     },
@@ -142,10 +124,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        940,
-        20
-      ],
+      "position": [940, 20],
       "id": "95100000-0000-4000-8000-000000000012",
       "name": "Prepare Audit"
     },
@@ -178,10 +157,7 @@
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
-      "position": [
-        1180,
-        20
-      ],
+      "position": [1180, 20],
       "id": "95100000-0000-4000-8000-000000000013",
       "name": "Write Tool Audit",
       "onError": "continueRegularOutput"
@@ -194,10 +170,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        1420,
-        20
-      ],
+      "position": [1420, 20],
       "id": "95100000-0000-4000-8000-000000000014",
       "name": "Return Tool Result"
     }
@@ -309,5 +282,10 @@
     "reads": "conversation-bound-saved-research-only"
   },
   "id": "phase9CompleteDomainResearch",
-  "tags": []
+  "tags": [
+    {
+      "id": "tagAgentCanDo",
+      "name": "What your agent can do"
+    }
+  ]
 }

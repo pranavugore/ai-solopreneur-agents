@@ -10,10 +10,7 @@
       },
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [
-        -700,
-        -300
-      ],
+      "position": [-700, -300],
       "id": "95000000-0000-4000-8000-000000000001",
       "name": "Research tool explanation"
     },
@@ -51,10 +48,7 @@
       },
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.2,
-      "position": [
-        -560,
-        20
-      ],
+      "position": [-560, 20],
       "id": "95000000-0000-4000-8000-000000000002",
       "name": "Tool Input"
     },
@@ -66,10 +60,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        -320,
-        20
-      ],
+      "position": [-320, 20],
       "id": "95000000-0000-4000-8000-000000000003",
       "name": "Validate Start Input"
     },
@@ -100,10 +91,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        -80,
-        20
-      ],
+      "position": [-80, 20],
       "id": "95000000-0000-4000-8000-000000000005",
       "name": "Input Is Valid?"
     },
@@ -121,10 +109,7 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        180,
-        -60
-      ],
+      "position": [180, -60],
       "id": "95000000-0000-4000-8000-000000000015",
       "name": "Register Research Job",
       "onError": "continueRegularOutput"
@@ -135,10 +120,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        420,
-        -60
-      ],
+      "position": [420, -60],
       "id": "95000000-0000-4000-8000-000000000016",
       "name": "Check Job Registration"
     },
@@ -169,10 +151,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        660,
-        -60
-      ],
+      "position": [660, -60],
       "id": "95000000-0000-4000-8000-000000000017",
       "name": "Job Registered?"
     },
@@ -199,10 +178,7 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        900,
-        -140
-      ],
+      "position": [900, -140],
       "id": "95000000-0000-4000-8000-000000000018",
       "name": "Fetch Domain Home Page",
       "onError": "continueRegularOutput"
@@ -213,10 +189,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        1140,
-        -140
-      ],
+      "position": [1140, -140],
       "id": "95000000-0000-4000-8000-000000000019",
       "name": "Extract Readable Text"
     },
@@ -247,10 +220,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        1380,
-        -140
-      ],
+      "position": [1380, -140],
       "id": "95000000-0000-4000-8000-000000000020",
       "name": "Page Was Readable?"
     },
@@ -285,10 +255,7 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        1620,
-        -220
-      ],
+      "position": [1620, -220],
       "id": "95000000-0000-4000-8000-000000000021",
       "name": "Analyse With Claude",
       "credentials": {
@@ -305,10 +272,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        1860,
-        -220
-      ],
+      "position": [1860, -220],
       "id": "95000000-0000-4000-8000-000000000022",
       "name": "Shape Research Result"
     },
@@ -339,10 +303,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        2100,
-        -220
-      ],
+      "position": [2100, -220],
       "id": "95000000-0000-4000-8000-000000000023",
       "name": "Analysis Succeeded?"
     },
@@ -360,24 +321,18 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        2340,
-        -300
-      ],
+      "position": [2340, -300],
       "id": "95000000-0000-4000-8000-000000000024",
       "name": "Save Local Business Memory",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const prepared = $('Shape Research Result').first().json;\nconst payload = prepared.memoryPayload;\nconst memory = $json.memory;\nconst saved = Boolean(memory) && memory.jobId === payload.jobId && memory.domain === payload.domain;\nconst response = saved\n  ? { ok: true, jobId: payload.jobId, domain: payload.domain, status: payload.status, saved: true,\n      message: payload.status === 'partial'\n        ? 'Partial domain research was saved to local business memory with its warnings.'\n        : 'Domain research was saved to local business memory.',\n      memory }\n  : { ok: false, jobId: payload.jobId, domain: payload.domain, status: payload.status, saved: false,\n      error: { code: 'MEMORY_SAVE_FAILED', message: String($json.error?.message ?? 'The research finished but could not be saved to local business memory.') } };\nreturn { json: { ...prepared, response } };"
+        "jsCode": "const prepared = $('Shape Research Result').first().json;\nconst payload = prepared.memoryPayload;\nconst memory = $json.memory;\nconst saved = Boolean(memory) && memory.jobId === payload.jobId && memory.domain === payload.domain;\nconst response = saved\n  ? { ok: true, jobId: payload.jobId, domain: payload.domain, status: payload.status, saved: true,\n      message: payload.status === 'partial'\n        ? 'Partial website research was saved with its warnings. Simple article choices are ready when the evidence supports them.'\n        : 'Website research was saved and simple article choices are ready.',\n      memory, ...($json.articleBrief ? { articleBrief: $json.articleBrief } : {}) }\n  : { ok: false, jobId: payload.jobId, domain: payload.domain, status: payload.status, saved: false,\n      error: { code: 'MEMORY_SAVE_FAILED', message: String($json.error?.message ?? 'The research finished but could not be saved to local business memory.') } };\nreturn { json: { ...prepared, response } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        2580,
-        -300
-      ],
+      "position": [2580, -300],
       "id": "95000000-0000-4000-8000-000000000011",
       "name": "Shape Start Result"
     },
@@ -389,10 +344,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        2820,
-        20
-      ],
+      "position": [2820, 20],
       "id": "95000000-0000-4000-8000-000000000012",
       "name": "Prepare Audit"
     },
@@ -425,10 +377,7 @@
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
-      "position": [
-        3060,
-        20
-      ],
+      "position": [3060, 20],
       "id": "95000000-0000-4000-8000-000000000013",
       "name": "Write Tool Audit",
       "onError": "continueRegularOutput"
@@ -441,10 +390,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        3300,
-        20
-      ],
+      "position": [3300, 20],
       "id": "95000000-0000-4000-8000-000000000014",
       "name": "Return Tool Result"
     }
@@ -677,5 +623,10 @@
     "externalRead": "researched-domain-home-page-and-anthropic-api"
   },
   "id": "phase9StartDomainResearch",
-  "tags": []
+  "tags": [
+    {
+      "id": "tagAgentCanDo",
+      "name": "What your agent can do"
+    }
+  ]
 }

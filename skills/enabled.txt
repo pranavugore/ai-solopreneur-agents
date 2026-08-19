@@ -3,9 +3,11 @@ project-assistant
 meeting-analysis
 task-capture
 weekly-status
-lead-conversion
+funding-radar
+telegram-trigger
 domain-research
 paid-domain-research
-my-business
+scheduler
+lead-conversion
 seo-article-writer
 linkedin-prospect-search

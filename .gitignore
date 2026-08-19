@@ -26,6 +26,7 @@ Thumbs.db
 .vscode/
 
 # Future chat application output
+node_modules
 node_modules/
 dist/
 coverage/
@@ -34,5 +35,5 @@ coverage/
 *.log
 *.tmp
 
-# Generated release kits contain large, architecture-specific Docker archives
+# Generated release kits contain source archives and checksums
 instructor-pack/
