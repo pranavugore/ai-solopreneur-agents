@@ -6,4 +6,6 @@ weekly-status
 lead-conversion
 domain-research
 paid-domain-research
+my-business
+seo-article-writer
 linkedin-prospect-search

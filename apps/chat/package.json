@@ -8,7 +8,8 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.json",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "test:seo-article": "npm run build && node ../../scripts/test-seo-article.mjs"
   },
   "dependencies": {
     "busboy": "1.6.0"
