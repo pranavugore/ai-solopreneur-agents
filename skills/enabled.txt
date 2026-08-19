@@ -8,3 +8,6 @@ telegram-trigger
 domain-research
 paid-domain-research
 scheduler
+lead-conversion
+seo-article-writer
+linkedin-prospect-search
